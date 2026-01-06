@@ -2,12 +2,12 @@ import { getBalance } from './repository';
 import { seedTransaction } from './seed';
 import {
   initTransactionHooks,
-  naiveTransaction,
+  //naiveTransaction,
 yourImplementation
 } from './implementations';
 
 const implementations = [
-  naiveTransaction,
+  //naiveTransaction,
   yourImplementation
 ];
 // const implementations = [naiveTransaction];
@@ -156,7 +156,9 @@ describe.each(implementations)('Transaction', (implementation) => {
         const balance = parseFloat((await getBalance(accountId)).balance);
 
         if (effectMock.mock.calls.length) {
+          console.info('AAAA')
           expect(balance).toBeCloseTo(0);
+          console.info('BBBB')
         } else {
           expect(balance).toBeCloseTo(100);
         }

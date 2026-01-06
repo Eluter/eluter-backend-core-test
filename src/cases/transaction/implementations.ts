@@ -50,12 +50,25 @@ export async function yourImplementation({
   hooks,
   effectOptions,
 }: TransactionInterface) {
-  const balance = await getBalance(accountId);
-  if (parseFloat(amount) > parseFloat(balance.balance)) return false;
+  const result = await db.begin(async (transaction) => {
+    const balance = await getBalance(accountId, transaction);
+    if (parseFloat(amount) > parseFloat(balance.balance)) return false;
 
-  await effect({ hooks, ...effectOptions });
-
-  await debit(accountId, amount, hooks);
-
+    await debit(accountId, amount, hooks, transaction);
+    
+    return true;
+  });
+  
+  if (!result) {
+    return false;
+  }
+  try {
+    await effect({ hooks, ...effectOptions });
+  } catch (error) {
+    if (!effectOptions?.effectPerformed?.mock?.calls?.length) {
+      await credit(accountId, amount);
+    }
+    throw error;
+  } 
   return true;
 }

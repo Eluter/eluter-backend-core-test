@@ -24,4 +24,9 @@ export function noChecks(args: WebhookInterface) {
   args.eventStore.push(args.payload);
 }
 
-export function yourImplementation(args: WebhookInterface) {}
+export function yourImplementation(args: WebhookInterface) {
+  const expectedSignature = crypto.createHmac('sha256', args.secret).update(args.rawPayload).digest('hex');
+  if (!crypto.timingSafeEqual(Buffer.from(expectedSignature), Buffer.from(args.signature))) return;
+  if (args.eventStore.some(e => e.eventId === args.payload.eventId)) return;
+  args.eventStore.push(args.payload);
+}

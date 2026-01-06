@@ -15,7 +15,7 @@ export async function createAccount(_db = db) {
 export async function getBalance(accountId: string, _db = db) {
   const [result] = await _db<
     Balance[]
-  >`SELECT balance FROM balances WHERE id = ${accountId}`;
+  >`SELECT balance FROM balances WHERE id = ${accountId} FOR UPDATE`;
   return result;
 }
 
