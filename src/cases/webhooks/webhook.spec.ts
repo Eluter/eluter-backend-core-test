@@ -2,7 +2,8 @@
 import { noChecks, WebhookEvent, yourImplementation } from './implementations';
 import { generatePayload } from './remote';
 
-const implementations = [noChecks, yourImplementation];
+// const implementations = [noChecks, yourImplementation];
+const implementations = [ yourImplementation ];
 
 describe.each(implementations)('Transaction', (implementation) => {
   describe(`Implementation: ${implementation.name}`, () => {
@@ -10,6 +11,7 @@ describe.each(implementations)('Transaction', (implementation) => {
       it('Processes a single event', () => {
         const store = [] as WebhookEvent[];
         const secret = 'secret';
+        
         implementation({
           eventStore: store,
           secret,
@@ -19,6 +21,13 @@ describe.each(implementations)('Transaction', (implementation) => {
           }),
         });
         expect(store.length).toBe(1);
+
+        // Extra added by me 
+        // to check if the stored event is shaped correctly
+        expect(store[0].data).toEqual({hello: 'world'});
+        expect(store[0].timestamp).toBeDefined();
+        expect(store[0].eventId).toBeDefined();
+
       });
 
       it('Processes different events', () => {
@@ -41,6 +50,11 @@ describe.each(implementations)('Transaction', (implementation) => {
           }),
         });
         expect(store.length).toBe(2);
+
+        // Extra Added by me
+        // to check if the stored events are saved in order
+        expect(store[0].data).toEqual({hello: 'world'});
+        expect(store[1].data).toEqual({hello: 'sekai'});
       });
 
       it('Processes similar event at different times', () => {

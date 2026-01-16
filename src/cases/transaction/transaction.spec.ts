@@ -3,13 +3,11 @@ import { seedTransaction } from './seed';
 import {
   initTransactionHooks,
   naiveTransaction,
-yourImplementation
+yourImplementation,
+yourImplementation2
 } from './implementations';
 
-const implementations = [
-  naiveTransaction,
-  yourImplementation
-];
+const implementations = [ yourImplementation, yourImplementation2 ];
 // const implementations = [naiveTransaction];
 // const implementations = [naiveWithDBTransaction];
 // const implementations = [reOrdered];

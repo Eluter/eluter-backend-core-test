@@ -1,7 +1,11 @@
 import { wait } from 'src/utils/timing';
 import { TransactionArguments } from './implementations';
 
-export class EffectFailed extends Error {}
+export class ReversibleError extends Error {}
+
+export class PreEffectFailed extends ReversibleError {}
+export class EffectFailed extends ReversibleError {}
+export class PostEffectFailed extends Error {}
 
 export type EffectOptions = {
   fail?: boolean;
@@ -14,7 +18,11 @@ export async function effect(
     hooks?: TransactionArguments;
   } & EffectOptions,
 ) {
-  await options?.hooks?.preEffect?.waitFor();
+  try {
+    await options?.hooks?.preEffect?.waitFor();
+  } catch (err) {
+    throw new PreEffectFailed();
+  }
 
   await wait(options?.delay ?? 100);
   if (options?.fail) {
@@ -22,5 +30,9 @@ export async function effect(
   }
   options?.effectPerformed?.();
 
-  await options?.hooks?.postEffect?.waitFor();
+  try {
+    await options?.hooks?.postEffect?.waitFor();
+  } catch (err) {
+    throw new PostEffectFailed();
+  }
 }

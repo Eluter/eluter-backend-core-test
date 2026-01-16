@@ -44,10 +44,15 @@ export async function atomicDebit(
   hooks?: TransactionArguments,
   _db = db,
 ) {
-  await hooks?.preDebit?.waitFor();
+    await hooks?.preDebit?.waitFor();
+    
+    const res = 
+      await _db`UPDATE balances SET balance = balance - ${amount} WHERE 
+        id = ${accountId} AND
+        balance >= ${amount}`;
+    
+      await hooks?.postDebit?.waitFor();
+    
+    return res;
 
-  const res =
-    await _db`UPDATE balances SET balance = balance - ${amount} WHERE id = ${accountId}`;
-  await hooks?.postDebit?.waitFor();
-  return res;
 }
