@@ -1,7 +1,6 @@
 import { createHooks } from 'src/utils/hooks';
 import { effect, EffectFailed, EffectOptions } from './client';
-import { credit, debit, getBalance } from './repository';
-import { PostgresError } from 'postgres';
+import { atomicDebit, credit, debit, getBalance } from './repository';
 
 const transactionHooks = [
   'preEffect',
@@ -43,7 +42,6 @@ export async function naiveTransaction({
   return true;
 }
 
-
 export async function yourImplementation({
   accountId,
   amount,
@@ -53,9 +51,42 @@ export async function yourImplementation({
   const balance = await getBalance(accountId);
   if (parseFloat(amount) > parseFloat(balance.balance)) return false;
 
-  await effect({ hooks, ...effectOptions });
+  if (hooks?.preEffect) {
+    await effect({
+      hooks: {
+        preEffect: hooks.preEffect,
+      },
+      ...effectOptions,
+    });
+  }
 
-  await debit(accountId, amount, hooks);
+  try {
+    const success = await db.begin(async () => {
+      const result = await atomicDebit(accountId, amount, hooks);
+      if (result instanceof EffectFailed) throw result;
+
+      await effect({ hooks, ...effectOptions });
+
+      return result.count !== 0;
+    });
+
+    if (!success) {
+      await credit(accountId, amount);
+      return false;
+    }
+  } catch (err) {
+    await credit(accountId, amount);
+    throw err;
+  }
+
+  if (hooks?.postEffect) {
+    await effect({
+      hooks: {
+        postEffect: hooks.postEffect,
+      },
+      ...effectOptions,
+    });
+  }
 
   return true;
 }

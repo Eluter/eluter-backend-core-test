@@ -1,14 +1,10 @@
 import { getBalance } from './repository';
 import { seedTransaction } from './seed';
-import {
-  initTransactionHooks,
-  naiveTransaction,
-yourImplementation
-} from './implementations';
+import { initTransactionHooks, yourImplementation } from './implementations';
 
 const implementations = [
-  naiveTransaction,
-  yourImplementation
+  // naiveTransaction
+  yourImplementation,
 ];
 // const implementations = [naiveTransaction];
 // const implementations = [naiveWithDBTransaction];

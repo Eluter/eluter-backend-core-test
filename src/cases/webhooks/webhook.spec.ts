@@ -2,9 +2,12 @@
 import { noChecks, WebhookEvent, yourImplementation } from './implementations';
 import { generatePayload } from './remote';
 
-const implementations = [noChecks, yourImplementation];
+const implementations = [
+  // noChecks,
+  yourImplementation,
+];
 
-describe.each(implementations)('Transaction', (implementation) => {
+describe.each(implementations)('Webhook', (implementation) => {
   describe(`Implementation: ${implementation.name}`, () => {
     describe('Basic spec', () => {
       it('Processes a single event', () => {
